@@ -1,5 +1,6 @@
 ﻿using KaSHop.BLL;
 using KaSHop.DAL.DTO.Requet;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,6 +9,7 @@ namespace KaSHop.pl.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class CategoriesController : ControllerBase
     {
         private readonly ICategoryService _service;

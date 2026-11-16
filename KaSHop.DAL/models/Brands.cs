@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace KaSHop.DAL.models
 {
-    public class Brands
+    public class Brands: AuditableEntity
     {
         public int Id { get; set; }
 

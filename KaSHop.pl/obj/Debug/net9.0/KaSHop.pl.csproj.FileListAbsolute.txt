@@ -170,3 +170,10 @@ C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\obj\Debug\net9.0\K
 C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\Mapster.dll
 C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\Mapster.Core.dll
 C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\KaSHop.pl.staticwebassets.runtime.json
+C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\Microsoft.AspNetCore.Cryptography.Internal.dll
+C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\Microsoft.AspNetCore.Cryptography.KeyDerivation.dll
+C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\Microsoft.Extensions.Identity.Core.dll
+C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\Microsoft.Extensions.Identity.Stores.dll
+C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl\bin\Debug\net9.0\Microsoft.Bcl.Cryptography.dll

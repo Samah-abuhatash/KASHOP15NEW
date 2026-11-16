@@ -11,10 +11,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("a937e28f-0e93-4b00-9290-4f27b9effb37")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("KaSHop.pl")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+165e6dde936888a5f6152b0dd97af310faab1d45")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f0816ecbf8156f1d8a7059a8a756153baa94bf69")]
 [assembly: System.Reflection.AssemblyProductAttribute("KaSHop.pl")]
 [assembly: System.Reflection.AssemblyTitleAttribute("KaSHop.pl")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
