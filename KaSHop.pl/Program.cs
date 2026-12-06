@@ -1,19 +1,14 @@
-
 using KaSHop.BLL;
+using KaSHop.BLL.Extensions;
 using KaSHop.BLL.Settings;
-using KaSHop.DAL.Data;
-using KaSHop.DAL.models;
-using KaSHop.DAL.Repositories;
+using KaSHop.pl.Extensions;
+using KaSHop.pl.Extensions1;
+using KaSHop.pl.Handlers;
 using KaSHop.pl.Utils;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using System.Globalization;
-using System.Threading.Tasks;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using Serilog;
+
 namespace KaSHop.pl
 {
     public class Program
@@ -22,118 +17,111 @@ namespace KaSHop.pl
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-            TEST tEST = new TEST();
-            builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
-            //Category
+            // ==========================================
+            // 1. Configure Serilog
+            // ==========================================
 
-            const string defaultCulture = "en-GB";
-
-            var supportedCultures = new[]
+            builder.Host.UseSerilog((context, configuration) =>
             {
-    new CultureInfo(defaultCulture),
-    new CultureInfo("es")
-};
-
-            builder.Services.Configure<RequestLocalizationOptions>(options =>
-            {
-                options.SetDefaultCulture(SupportedLanguages.Default);
-                options.AddSupportedCultures(SupportedLanguages.Languages);
-
-                options.AddSupportedUICultures(SupportedLanguages.Languages);
-                options.RequestCultureProviders = new IRequestCultureProvider[]
-{
-    new AcceptLanguageHeaderRequestCultureProvider()
-};
+                configuration.ReadFrom.Configuration(
+                    context.Configuration);
             });
-            builder.Services.AddScoped<IGenericRepository<Category>, GenericRepository<Category>>();
 
-            builder.Services.AddScoped<IGenericRepository<Brands>, GenericRepository<Brands>>();
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        "Data Source=.;Database=kashop15;Integrated Security=True;Connect Timeout=30;Encrypt=True;Trust Server Certificate=True;Application Intent=ReadWrite;Multi Subnet Failover=False"
-    )
-);
-            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
-            {
-                options.Password.RequiredLength = 8;
-                options.Password.RequireDigit = true; // 0-9
-                options.Password.RequireUppercase = true; // A-Z
-                options.Password.RequireLowercase = true; // a-z
-                options.Password.RequireNonAlphanumeric = true; // @ $ # !
-                options.Lockout.MaxFailedAccessAttempts = 5;
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-                options.Lockout.AllowedForNewUsers = true;
-                options.SignIn.RequireConfirmedEmail = true;
-                options.User.RequireUniqueEmail = true;
+            // ==========================================
+            // 2. Register Services
+            // ==========================================
 
-            }).AddEntityFrameworkStores<ApplicationDbContext>()
-  .AddDefaultTokenProviders();
-            builder.Services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
- .AddJwtBearer(options =>
- {
-     options.TokenValidationParameters = new TokenValidationParameters
-     {
-         ValidateIssuer = true,
-         ValidateAudience = true,
-         ValidateLifetime = true,
-         ValidateIssuerSigningKey = true,
+            // Controllers and OpenAPI
+            builder.Services.AddControllers();
+            builder.Services.AddOpenApi();
 
-         ValidIssuer = builder.Configuration["Jwt:Issuer"],
-         ValidAudience = builder.Configuration["Jwt:Audience"],
+            // Data Access Layer (DAL)
+            builder.Services.AddDataAccessLayer(
+                builder.Configuration);
 
-         IssuerSigningKey = new SymmetricSecurityKey(
-             Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"]!)
-         )
-     };
- });
+            // Business Logic Layer (BLL)
+            builder.Services.AddBusinessLogicLayer();
 
-            builder.Services.AddAuthorization();
-            builder.Services.AddScoped<ICategoryService, CategoryService>();
-            builder.Services.AddScoped<ISeedData, RoleSeedData>();
-            builder.Services.AddScoped<IFileService, FileService>();
-            builder.Services.AddScoped<IAuthService, AuthService>();
-            builder.Services.AddScoped<IProductService, ProductService>();
-            builder.Services.AddScoped<
-    IGenericRepository<Product>,
-    GenericRepository<Product>>();
-            builder.Services.AddTransient<IEmailService, EmailService>();
-            builder.Services.AddScoped<ITokenService, TokenService>();
+            // Authentication and Authorization
+            builder.Services.AddAuthenticationConfig(
+                builder.Configuration);
+
+            // Localization
+            builder.Services.AddLocalizationConfig();
+
+            // Global Exception Handling
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Services.AddProblemDetails();
+
+            // ==========================================
+            // 3. Build Application
+            // ==========================================
+
             var app = builder.Build();
 
+            // Mapster Configuration
             MapsterConfig.RegisterMappings();
-            // Configure the HTTP request pipeline.
+
+            // ==========================================
+            // 4. Configure Middleware Pipeline
+            // ==========================================
+
+            // Serilog Request Logging
+            app.UseSerilogRequestLogging();
+
+            // Global Exception Handler
+            app.UseExceptionHandler();
+
+            // OpenAPI
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
             }
 
+            // Custom Middleware
+            app.Use(async (context, next) =>
+            {
+                Console.WriteLine("processing request");
+
+                await next();
+
+                Console.WriteLine("processing response");
+            });
+
+            // HTTPS Redirection
             app.UseHttpsRedirection();
+
+            // Request Localization
+            app.UseRequestLocalization(
+                app.Services
+                    .GetRequiredService<IOptions<RequestLocalizationOptions>>()
+                    .Value
+            );
+
+            // Static Files
             app.UseStaticFiles();
+
+            // Authentication
             app.UseAuthentication();
+
+            // Authorization
             app.UseAuthorization();
 
-            app.UseRequestLocalization(
-    app.Services.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value
-);
-
+            // ==========================================
+            // 5. Map Endpoints
+            // ==========================================
 
             app.MapControllers();
-            using (var scope = app.Services.CreateScope())
-            {
-                var seeders = scope.ServiceProvider.GetServices<ISeedData>();
 
-                foreach (var seeder in seeders)
-                {
-                    await seeder.DataSeed();
-                }
-            }
+            // ==========================================
+            // 6. Database Seeding
+            // ==========================================
+
+            await app.SeedDataAsync();
+
+            // ==========================================
+            // 7. Run Application
+            // ==========================================
 
             app.Run();
         }

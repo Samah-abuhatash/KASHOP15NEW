@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("KaSHop.BLL")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f0816ecbf8156f1d8a7059a8a756153baa94bf69")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7e5b755e04e59bb13f33d1a3107ee5814cba9263")]
 [assembly: System.Reflection.AssemblyProductAttribute("KaSHop.BLL")]
 [assembly: System.Reflection.AssemblyTitleAttribute("KaSHop.BLL")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

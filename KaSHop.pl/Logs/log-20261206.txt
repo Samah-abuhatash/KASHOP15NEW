@@ -1,0 +1,17 @@
+2026-12-06 17:08:43 [INF] Now listening on: https://localhost:7069
+2026-12-06 17:08:43 [INF] Now listening on: http://localhost:5230
+2026-12-06 17:08:43 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-06 17:08:43 [INF] Hosting environment: Development
+2026-12-06 17:08:43 [INF] Content root path: C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl
+2026-12-06 17:16:41 [INF] Now listening on: https://localhost:7069
+2026-12-06 17:16:41 [INF] Now listening on: http://localhost:5230
+2026-12-06 17:16:41 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-06 17:16:41 [INF] Hosting environment: Development
+2026-12-06 17:16:41 [INF] Content root path: C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl
+2026-12-06 17:17:18 [WRN] No store type was specified for the decimal property 'Discount' on entity type 'Product'. This will cause values to be silently truncated if they do not fit in the default precision and scale. Explicitly specify the SQL server column type that can accommodate all the values in 'OnModelCreating' using 'HasColumnType', specify precision and scale using 'HasPrecision', or configure a value converter using 'HasConversion'.
+2026-12-06 17:17:21 [INF] HTTP POST /api/Auth/Login responded 401 in 7076.0384 ms
+2026-12-06 17:20:03 [INF] Now listening on: https://localhost:7069
+2026-12-06 17:20:03 [INF] Now listening on: http://localhost:5230
+2026-12-06 17:20:03 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-06 17:20:03 [INF] Hosting environment: Development
+2026-12-06 17:20:03 [INF] Content root path: C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl

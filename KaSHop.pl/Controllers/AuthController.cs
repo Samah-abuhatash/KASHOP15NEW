@@ -1,5 +1,6 @@
 ﻿using KaSHop.BLL;
 using KaSHop.DAL.DTO.Requet;
+using KaSHop.pl.Extensions1;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,34 +16,28 @@ namespace KaSHop.pl.Controllers
         {
             _authService = authService;
         }
-
         [HttpPost("Register")]
         public async Task<IActionResult> Register(RegisterRequest Request)
         {
-            var (success, errors) =
-                await _authService.RegisterAsync(Request);
+            var result = await _authService.RegisterAsync(Request);
 
-            return success
-                ? Ok()
-                : BadRequest(new { errors });
+            return result.IsSuccess ? Ok() : result.ToErrorResponse();
         }
 
         [HttpPost("Login")]
         public async Task<IActionResult> Login(LoginRequest Request)
         {
-            var (success, errors, response) =
-                await _authService.LoginAsync(Request);
+            var result = await _authService.LoginAsync(Request);
 
-            return success
-                ? Ok(response)
-                : BadRequest(new { errors });
+            return result.IsSuccess ? Ok(result.Data) : result.ToErrorResponse();
         }
+
         [HttpGet("confirm-email")]
         public async Task<IActionResult> ConfirmEmail([FromQuery] string userId, [FromQuery] string token)
         {
-            var (success, error) = await _authService.ConfirmEmailAsync(userId, token);
+            var result = await _authService.ConfirmEmailAsync(userId, token);
 
-            return success ? Ok("done") : BadRequest(new { error });
+            return result.IsSuccess ? Ok(result.Data) : result.ToErrorResponse();
         }
     }
 }

@@ -1,7 +1,12 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\OMEN\\OneDrive\\Desktop\\backend15\\api\\KaSHop\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{CCF7A5BC-93FA-4F6C-A969-5D71E33D5765}|KaSHop.BLL\\KaSHop.BLL.csproj|c:\\users\\omen\\onedrive\\desktop\\backend15\\api\\kashop\\kashop.bll\\authservice .cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CCF7A5BC-93FA-4F6C-A969-5D71E33D5765}|KaSHop.BLL\\KaSHop.BLL.csproj|solutionrelative:kashop.bll\\authservice .cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,11 +14,28 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Bookmark",
               "Name": "ST:1:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "AuthService .cs",
+              "DocumentMoniker": "C:\\Users\\OMEN\\OneDrive\\Desktop\\backend15\\api\\KaSHop\\KaSHop.BLL\\AuthService .cs",
+              "RelativeDocumentMoniker": "KaSHop.BLL\\AuthService .cs",
+              "ToolTip": "C:\\Users\\OMEN\\OneDrive\\Desktop\\backend15\\api\\KaSHop\\KaSHop.BLL\\AuthService .cs",
+              "RelativeToolTip": "KaSHop.BLL\\AuthService .cs",
+              "ViewState": "AgIAAEMAAAAAAAAAAAAAAE4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-06T15:10:37.432Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
             }
           ]
         }

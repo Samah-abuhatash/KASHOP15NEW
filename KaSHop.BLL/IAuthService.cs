@@ -1,4 +1,5 @@
-﻿using KaSHop.DAL.DTO.Requet;
+﻿using KaSHop.BLL.Commmon;
+using KaSHop.DAL.DTO.Requet;
 using KaSHop.DAL.DTO.Responses;
 using System;
 using System.Collections.Generic;
@@ -10,8 +11,10 @@ namespace KaSHop.BLL
 {
     public interface IAuthService
     {
-        Task<(bool Success, List<string> Errors)> RegisterAsync(RegisterRequest request);
-        Task<(bool Success, List<string> Errors, LoginResponse response)> LoginAsync(LoginRequest request);
-        Task<(bool Success, string? Error)> ConfirmEmailAsync(string userId, string token);
+        Task<Result<bool>> RegisterAsync(RegisterRequest request);
+
+        Task<Result<LoginResponse>> LoginAsync(LoginRequest request);
+
+        Task<Result<bool>> ConfirmEmailAsync(string userId, string token);
     }
 }
