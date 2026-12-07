@@ -15,18 +15,19 @@ namespace KaSHop.BLL
 {
     public class ProductService : IProductService
     {
+        // ============================================
+        // Dependency Injection - Unit of Work
+        // ============================================
+
         private readonly IFileService _fileService;
-        private readonly IGenericRepository<Product> _productRepo;
-        private readonly IGenericRepository<Category> _categoryRepo;
+        private readonly IUnitofWork _unitOfWork;
 
         public ProductService(
             IFileService fileService,
-            IGenericRepository<Product> productRepo,
-            IGenericRepository<Category> categoryRepo)
+            IUnitofWork unitOfWork)
         {
             _fileService = fileService;
-            _productRepo = productRepo;
-            _categoryRepo = categoryRepo;
+            _unitOfWork = unitOfWork;
         }
 
         // ============================================
@@ -34,43 +35,57 @@ namespace KaSHop.BLL
         // ============================================
 
         public async Task<Result<bool>> CreateAsync(
-     ProductRequest request,
-     CancellationToken cancellationToken = default)
+            ProductRequest request,
+            CancellationToken cancellationToken = default)
         {
+            // Validate translations
             if (!AreTranslationsValid(request.Translations))
                 return Result<bool>.Validation(
                     ["Translation must include 'en' and 'ar' exactly once"]);
 
-            if (!await CategoryExistsAsync(request.CategoryId, cancellationToken))
+            // Validate category
+            if (!await CategoryExistsAsync(
+                request.CategoryId, cancellationToken))
                 return Result<bool>.Validation(
                     [$"category with id {request.CategoryId} does not exist"]);
 
+            // Validate main image
             if (request.MainImage is null)
                 return Result<bool>.Validation(
                     ["Main Image is required"]);
 
+            // Upload image
             var ImageName = await _fileService.UploadAsync(
                 request.MainImage, cancellationToken);
 
             if (ImageName is null)
                 return Result<bool>.Validation(
-                    [$"image must be jpg,jpeg,png or webp and less 2MB"]);
+                    ["image must be jpg,jpeg,png or webp and less 2MB"]);
 
+            // Map DTO to Entity
             var product = request.Adapt<Product>();
             product.MainImage = ImageName;
 
             try
             {
-                await _productRepo.CreateAsync(product, cancellationToken);
+                // Add product
+                await _unitOfWork.Products.CreateAsync(
+                    product, cancellationToken);
+
+                // Save changes
+                await _unitOfWork.SaveChangeAsync(
+                    cancellationToken);
             }
             catch
             {
+                // Delete uploaded image if saving fails
                 _fileService.Delete(ImageName);
                 throw;
             }
 
             return Result<bool>.Success(true);
         }
+
         // ============================================
         // GET ALL PRODUCTS - جلب جميع المنتجات
         // ============================================
@@ -78,7 +93,7 @@ namespace KaSHop.BLL
         public async Task<List<ProductResponse>> GetAllAsync(
             CancellationToken cancellationToken = default)
         {
-            var products = await _productRepo.GetAllAsync(
+            var products = await _unitOfWork.Products.GetAllAsync(
                 includes:
                 [
                     p => p.Translations,
@@ -98,7 +113,7 @@ namespace KaSHop.BLL
             int id,
             CancellationToken cancellationToken = default)
         {
-            var product = await _productRepo.GetOneAsync(
+            var product = await _unitOfWork.Products.GetOneAsync(
                 filter: p => p.Id == id,
                 includes:
                 [
@@ -123,19 +138,23 @@ namespace KaSHop.BLL
         // ============================================
 
         public async Task<Result<bool>> UpdateAsync(
-     int Id,
-     ProductRequest request,
-     CancellationToken cancellationToken = default)
+            int Id,
+            ProductRequest request,
+            CancellationToken cancellationToken = default)
         {
+            // Validate translations
             if (!AreTranslationsValid(request.Translations))
                 return Result<bool>.Validation(
                     ["Translation must include 'en' and 'ar' exactly once"]);
 
-            if (!await CategoryExistsAsync(request.CategoryId, cancellationToken))
+            // Validate category
+            if (!await CategoryExistsAsync(
+                request.CategoryId, cancellationToken))
                 return Result<bool>.Validation(
                     [$"category with id {request.CategoryId} does not exist"]);
 
-            var product = await _productRepo.GetOneAsync(
+            // Find product
+            var product = await _unitOfWork.Products.GetOneAsync(
                 filter: c => c.Id == Id,
                 includes: [c => c.Translations],
                 tracked: true,
@@ -143,14 +162,19 @@ namespace KaSHop.BLL
             );
 
             if (product is null)
-                return Result<bool>.NotFound(["Product Not Found"]);
+                return Result<bool>.NotFound(
+                    ["Product Not Found"]);
 
+            // Extract translated names
             var names = request.Translations
-                .Select(t => t.Name.ToLower()).ToList();
+                .Select(t => t.Name.ToLower())
+                .ToList();
 
-            var duplicate = await _productRepo.GetOneAsync(
+            // Check duplicate product names
+            var duplicate = await _unitOfWork.Products.GetOneAsync(
                 filter: c => c.Id != Id &&
-                    c.Translations.Any(t => names.Contains(t.Name.ToLower())),
+                    c.Translations.Any(
+                        t => names.Contains(t.Name.ToLower())),
                 cancellationToken: cancellationToken
             );
 
@@ -160,6 +184,7 @@ namespace KaSHop.BLL
                     ["A product with this name already exists"]);
             }
 
+            // Image management
             string? oldImage = null;
             string? newImage = null;
 
@@ -173,19 +198,21 @@ namespace KaSHop.BLL
                         ["image must be jpg,jpeg,png or webp and less 2MB"]);
 
                 oldImage = product.MainImage;
-
                 product.MainImage = newImage;
             }
 
+            // Update product properties
             product.Price = request.Price;
             product.Discount = request.Discount;
             product.Quantity = request.Quantity;
             product.CategoryId = request.CategoryId;
 
+            // Update translations
             foreach (var translation in request.Translations)
             {
                 var existingTranslation = product.Translations
-                    .FirstOrDefault(t => t.Language == translation.Language);
+                    .FirstOrDefault(
+                        t => t.Language == translation.Language);
 
                 if (existingTranslation is not null)
                 {
@@ -193,26 +220,36 @@ namespace KaSHop.BLL
                 }
                 else
                 {
-                    product.Translations.Add(new ProductTranslation
-                    {
-                        Name = translation.Name,
-                        Language = translation.Language
-                    });
+                    product.Translations.Add(
+                        new ProductTranslation
+                        {
+                            Name = translation.Name,
+                            Language = translation.Language
+                        });
                 }
             }
 
             try
             {
-                await _productRepo.UpdateAsync(product, cancellationToken);
+                // Update product - Synchronous
+                _unitOfWork.Products.Update(product);
+
+                // Save changes
+                await _unitOfWork.SaveChangeAsync(
+                    cancellationToken);
             }
             catch
             {
+                // Delete new image if saving fails
                 if (newImage is not null && newImage != oldImage)
+                {
                     _fileService.Delete(newImage);
+                }
 
                 throw;
             }
 
+            // Delete old image after successful saving
             if (oldImage is not null && oldImage != newImage)
             {
                 _fileService.Delete(oldImage);
@@ -220,6 +257,7 @@ namespace KaSHop.BLL
 
             return Result<bool>.Success(true);
         }
+
         // ============================================
         // DELETE PRODUCT - حذف منتج
         // ============================================
@@ -228,7 +266,8 @@ namespace KaSHop.BLL
             int Id,
             CancellationToken cancellationToken = default)
         {
-            var product = await _productRepo.GetOneAsync(
+            // Find product
+            var product = await _unitOfWork.Products.GetOneAsync(
                 filter: p => p.Id == Id,
                 cancellationToken: cancellationToken
             );
@@ -241,11 +280,14 @@ namespace KaSHop.BLL
 
             var imageName = product.MainImage;
 
-            // Delete product from database
-            await _productRepo.RemoveAsync(
-                product, cancellationToken);
+            // Remove product - Synchronous
+            _unitOfWork.Products.Remove(product);
 
-            // Delete product image
+            // Save changes
+            await _unitOfWork.SaveChangeAsync(
+                cancellationToken);
+
+            // Delete product image after successful saving
             if (!string.IsNullOrWhiteSpace(imageName))
             {
                 _fileService.Delete(imageName);
@@ -262,7 +304,7 @@ namespace KaSHop.BLL
             int categoryId,
             CancellationToken cancellationToken = default)
         {
-            var category = await _categoryRepo.GetOneAsync(
+            var category = await _unitOfWork.Categories.GetOneAsync(
                 filter: c => c.Id == categoryId,
                 cancellationToken: cancellationToken
             );
@@ -304,7 +346,8 @@ namespace KaSHop.BLL
             }
 
             // Check supported languages
-            return languages.Count == SupportedLanguages.Languages.Length
+            return languages.Count ==
+                   SupportedLanguages.Languages.Length
                 && SupportedLanguages.Languages.All(
                     lang => languages.Contains(lang));
         }

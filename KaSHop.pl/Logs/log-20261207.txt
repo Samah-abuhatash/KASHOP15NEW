@@ -1,0 +1,22 @@
+2026-12-07 14:20:58 [INF] Now listening on: https://localhost:7069
+2026-12-07 14:20:58 [INF] Now listening on: http://localhost:5230
+2026-12-07 14:20:58 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-07 14:20:58 [INF] Hosting environment: Development
+2026-12-07 14:20:58 [INF] Content root path: C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl
+2026-12-07 14:21:37 [INF] HTTP GET /api/Categories responded 401 in 244.0163 ms
+2026-12-07 14:21:44 [INF] HTTP GET /api/Categories/10 responded 401 in 6.0077 ms
+2026-12-07 14:21:59 [WRN] No store type was specified for the decimal property 'Discount' on entity type 'Product'. This will cause values to be silently truncated if they do not fit in the default precision and scale. Explicitly specify the SQL server column type that can accommodate all the values in 'OnModelCreating' using 'HasColumnType', specify precision and scale using 'HasPrecision', or configure a value converter using 'HasConversion'.
+2026-12-07 14:22:02 [INF] HTTP POST /api/Auth/Login responded 200 in 3700.8821 ms
+2026-12-07 14:22:20 [INF] HTTP GET /api/Categories responded 200 in 382.4370 ms
+2026-12-07 14:27:00 [INF] Now listening on: https://localhost:7069
+2026-12-07 14:27:00 [INF] Now listening on: http://localhost:5230
+2026-12-07 14:27:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-07 14:27:00 [INF] Hosting environment: Development
+2026-12-07 14:27:00 [INF] Content root path: C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl
+2026-12-07 14:29:16 [INF] Now listening on: https://localhost:7069
+2026-12-07 14:29:16 [INF] Now listening on: http://localhost:5230
+2026-12-07 14:29:16 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-07 14:29:16 [INF] Hosting environment: Development
+2026-12-07 14:29:16 [INF] Content root path: C:\Users\OMEN\OneDrive\Desktop\backend15\api\KaSHop\KaSHop.pl
+2026-12-07 14:30:16 [WRN] No store type was specified for the decimal property 'Discount' on entity type 'Product'. This will cause values to be silently truncated if they do not fit in the default precision and scale. Explicitly specify the SQL server column type that can accommodate all the values in 'OnModelCreating' using 'HasColumnType', specify precision and scale using 'HasPrecision', or configure a value converter using 'HasConversion'.
+2026-12-07 14:30:18 [INF] HTTP GET /api/Categories responded 200 in 3598.5773 ms

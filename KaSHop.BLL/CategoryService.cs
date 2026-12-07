@@ -16,14 +16,14 @@ namespace KaSHop.BLL
     public class CategoryService : ICategoryService
     {
         // ============================================
-        // Dependency Injection - حقن الاعتمادية
+        // Dependency Injection - Unit of Work
         // ============================================
 
-        private readonly IGenericRepository<Category> _repo;
+        private readonly IUnitofWork _unitOfWork;
 
-        public CategoryService(IGenericRepository<Category> repo)
+        public CategoryService(IUnitofWork unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         // ============================================
@@ -47,7 +47,7 @@ namespace KaSHop.BLL
                 .ToList();
 
             // Check duplicate category names
-            var existing = await _repo.GetOneAsync(
+            var existing = await _unitOfWork.Categories.GetOneAsync(
                 filter: c => c.Translations.Any(
                     t => names.Contains(t.Name.ToLower())),
                 cancellationToken: cancellationToken
@@ -62,8 +62,12 @@ namespace KaSHop.BLL
             // Map DTO to Entity
             var category = request.Adapt<Category>();
 
-            // Save category
-            await _repo.CreateAsync(category, cancellationToken);
+            // Add category
+            await _unitOfWork.Categories.CreateAsync(
+                category, cancellationToken);
+
+            // Save changes using Unit of Work
+            await _unitOfWork.SaveChangeAsync(cancellationToken);
 
             return Result<bool>.Success(true);
         }
@@ -75,7 +79,7 @@ namespace KaSHop.BLL
         public async Task<List<CategoryResponse>> GetAllAsync(
             CancellationToken cancellationToken = default)
         {
-            var categories = await _repo.GetAllAsync(
+            var categories = await _unitOfWork.Categories.GetAllAsync(
                 includes: [c => c.Translations],
                 cancellationToken: cancellationToken
             );
@@ -91,7 +95,7 @@ namespace KaSHop.BLL
             int id,
             CancellationToken cancellationToken = default)
         {
-            var category = await _repo.GetOneAsync(
+            var category = await _unitOfWork.Categories.GetOneAsync(
                 filter: c => c.Id == id,
                 includes: [c => c.Translations],
                 cancellationToken: cancellationToken
@@ -124,7 +128,7 @@ namespace KaSHop.BLL
             }
 
             // Find category
-            var category = await _repo.GetOneAsync(
+            var category = await _unitOfWork.Categories.GetOneAsync(
                 filter: c => c.Id == Id,
                 includes: [c => c.Translations],
                 tracked: true,
@@ -143,7 +147,7 @@ namespace KaSHop.BLL
                 .ToList();
 
             // Check duplicates excluding current category
-            var duplicate = await _repo.GetOneAsync(
+            var duplicate = await _unitOfWork.Categories.GetOneAsync(
                 filter: c => c.Id != Id &&
                     c.Translations.Any(
                         t => names.Contains(t.Name.ToLower())),
@@ -181,9 +185,11 @@ namespace KaSHop.BLL
                 }
             }
 
-            // Save changes
-            await _repo.UpdateAsync(
-                category, cancellationToken);
+            // Update category - Synchronous
+            _unitOfWork.Categories.Update(category);
+
+            // Save changes using Unit of Work
+            await _unitOfWork.SaveChangeAsync(cancellationToken);
 
             return Result<bool>.Success(true);
         }
@@ -197,7 +203,7 @@ namespace KaSHop.BLL
             CancellationToken cancellationToken = default)
         {
             // Find category
-            var category = await _repo.GetOneAsync(
+            var category = await _unitOfWork.Categories.GetOneAsync(
                 filter: c => c.Id == Id,
                 cancellationToken: cancellationToken
             );
@@ -209,7 +215,7 @@ namespace KaSHop.BLL
             }
 
             // Check if category has products
-            var hasProducts = await _repo.GetOneAsync(
+            var hasProducts = await _unitOfWork.Categories.GetOneAsync(
                 filter: c => c.Id == Id && c.Products.Any(),
                 cancellationToken: cancellationToken
             );
@@ -220,9 +226,11 @@ namespace KaSHop.BLL
                     ["can't delete category that has products"]);
             }
 
-            // Delete category
-            await _repo.RemoveAsync(
-                category, cancellationToken);
+            // Remove category - Synchronous
+            _unitOfWork.Categories.Remove(category);
+
+            // Save changes using Unit of Work
+            await _unitOfWork.SaveChangeAsync(cancellationToken);
 
             return Result<bool>.Success(true);
         }
